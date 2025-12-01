@@ -233,56 +233,58 @@ def add_translucent_box_with_text(
 ) -> Image.Image:
     """
     Add a translucent box overlay with quote and attribution text.
-    Box is 80% of image width, centered, with height based on text content.
-
+    Box spans the width of the image with side margins, positioned towards the bottom.
+    
     Args:
         image: PIL Image object
         quote: Quote text to display
         attribution: Attribution text to display
         font_name: Name of the font to use
-
+    
     Returns:
         Modified PIL Image object with translucent box and text
     """
     # Get image dimensions
     img_width, img_height = image.size
-
-    # Calculate box dimensions
-    box_width = int(img_width * 0.8)
+    
+    # Calculate box dimensions with margins
+    side_margin = int(img_width * 0.05)  # 5% margin on each side
+    bottom_margin = int(img_height * 0.05)  # 5% margin at bottom
+    box_width = img_width - (side_margin * 2)
     box_padding = 40  # Padding inside the box
-
+    
     # Create fonts
-    quote_font_size = max(24, int(img_width * 0.03))  # Scale with image size
+    quote_font_size = max(24, int(img_width * 0.03))
     attribution_font_size = max(18, int(img_width * 0.022))
-
+    
     quote_font = get_font(quote_font_size, font_name)
     attribution_font = get_font(attribution_font_size, font_name)
-
+    
     # Create a temporary draw object to calculate text size
     temp_img = Image.new('RGBA', (1, 1))
     temp_draw = ImageDraw.Draw(temp_img)
-
+    
     # Wrap quote text
     max_text_width = box_width - (box_padding * 2)
     quote_lines = wrap_text(quote, quote_font, max_text_width, temp_draw)
-
+    
     # Calculate total text height
     line_spacing = 10
     quote_height = 0
     for line in quote_lines:
         bbox = temp_draw.textbbox((0, 0), line, font=quote_font)
         quote_height += (bbox[3] - bbox[1]) + line_spacing
-
+    
     # Attribution height
     attr_bbox = temp_draw.textbbox((0, 0), f"— {attribution}", font=attribution_font)
     attribution_height = attr_bbox[3] - attr_bbox[1]
-
+    
     # Calculate total box height
-    box_height = quote_height + attribution_height + (box_padding * 2) + 20  # Extra space between quote and attribution
-
-    # Calculate box position (centered)
-    box_x = (img_width - box_width) // 2
-    box_y = (img_height - box_height) // 2
+    box_height = quote_height + attribution_height + (box_padding * 2) + 20
+    
+    # Calculate box position (bottom-aligned with margins)
+    box_x = side_margin
+    box_y = img_height - box_height - bottom_margin
 
     # Create a copy of the image to work with
     result_image = image.copy()
